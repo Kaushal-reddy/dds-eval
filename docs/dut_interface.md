@@ -33,8 +33,8 @@ The original testbench uses a 50 MHz clock, giving a resolution of 50 MHz / 2^16
   and no quarter-wave logic.
 - Codes run from 3 to 253 with a mean of exactly 128.
 - The values have exact half-wave and quarter-wave symmetry.
-- The values are not a correctly rounded sine; see OBS-1 in `issues.md`. The golden model
-  must therefore use the RTL's own table, not a formula.
+- Each entry k is `round(128 + 125*sin(2*pi*k/32))`. The first version evaluated did not
+  match this; see OBS-1 in `issues.md`.
 
 ## Output format
 
