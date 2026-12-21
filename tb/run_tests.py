@@ -14,9 +14,10 @@ from pathlib import Path
 from cocotb_tools.runner import get_results, get_runner
 
 TB_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(TB_DIR))
+# The simulator process inherits this path, so tests can import tb/ and model/.
+sys.path[:0] = [str(TB_DIR), str(TB_DIR.parent)]
 
-from dds_driver import REPO_ROOT, load_dut_config  # noqa: E402
+from model.dut_config import REPO_ROOT, load_dut_config  # noqa: E402
 
 log = logging.getLogger("run_tests")
 

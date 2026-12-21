@@ -6,7 +6,8 @@ from typing import Any
 
 import cocotb
 
-from dds_driver import DDSDriver, load_dut_config
+from dds_driver import DDSDriver
+from model.dut_config import load_dut_config
 
 N_CYCLES = 64
 

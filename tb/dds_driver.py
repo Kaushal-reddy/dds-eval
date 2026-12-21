@@ -3,37 +3,14 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
-import yaml
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DUT_CONFIG_PATH = REPO_ROOT / "configs" / "dut.yaml"
+from model.dut_config import DutConfig
 
 log = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class DutConfig:
-    """Properties of the design under test, read from configs/dut.yaml."""
-
-    toplevel: str
-    sources: list[str]
-    f_clk_hz: float
-    n_acc: int
-    p_phase: int
-    d_out: int
-    midscale_code: int
-
-
-def load_dut_config(path: Path = DUT_CONFIG_PATH) -> DutConfig:
-    """Read the DUT configuration file."""
-    with path.open(encoding="utf-8") as handle:
-        return DutConfig(**yaml.safe_load(handle))
 
 
 class DDSDriver:
