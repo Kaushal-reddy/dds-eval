@@ -1,0 +1,23 @@
+# Characterisation sweep. Every combination of p_phase and d_out is one RTL build,
+# and every FTW case is one capture. Clock frequency and N come from dut.yaml.
+p_phase_values: [5, 8, 10, 12]
+d_out_values: [8, 10, 12, 14]
+
+ftw_cases:
+  # FTW is the odd multiple of 2^(N-P) nearest to the target. The truncated bits are
+  # zero and every table entry is used.
+  - name: coherent_no_truncation
+    f_target_hz: 5.0e+6
+    n_samples: 8192
+    window: null
+  # Odd FTW over a full 2^N record: one full accumulator period, so all truncation
+  # spurs fall exactly on FFT bins.
+  - name: coherent_with_truncation
+    ftw: 7001
+    n_samples: 65536
+    window: null
+  # Same FTW with a record that does not hold a whole number of cycles
+  - name: noncoherent_windowed
+    ftw: 7001
+    n_samples: 8192
+    window: blackmanharris7
