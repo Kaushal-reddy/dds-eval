@@ -1,7 +1,8 @@
 # Functional test plan
 
 Design under test: `nco` in `rtl/nco.v`, described in `dut_interface.md`. All tests run in
-RTL simulation (Icarus Verilog, cocotb). Written before the tests are implemented.
+RTL simulation (Icarus Verilog, cocotb). Written before the tests were implemented; results were
+added afterwards.
 
 This plan covers whether the core works as designed. Signal quality (SFDR, SNR, spurs) is
 covered by the characterisation sweeps.
@@ -18,18 +19,29 @@ covered by the characterisation sweeps.
 
 ## Summary
 
-| ID | Test | Purpose | Status |
+| ID | Test | Purpose | Result |
 |---|---|---|---|
-| FT-01 | `test_reset` | Known state after reset | planned |
+| FT-01 | `test_reset` | Known state after reset | PASS |
 | FT-02 | `test_register_access` | FTW and phase write/read-back | skipped |
-| FT-03 | `test_matches_model` | Sample-exact behaviour | planned |
-| FT-04 | `test_output_frequency` | Frequency formula | planned |
-| FT-05 | `test_ftw_zero` | Constant output at FTW = 0 | planned |
-| FT-06 | `test_nyquist` | Behaviour at FTW = 2^(N-1) | planned |
-| FT-07 | `test_max_ftw` | Accumulator wrap at FTW = 2^N - 1 | planned |
-| FT-08 | `test_ftw_change_on_the_fly` | Phase-continuous frequency change | planned |
+| FT-03 | `test_matches_model` | Sample-exact behaviour | PASS |
+| FT-04 | `test_output_frequency` | Frequency formula | PASS |
+| FT-05 | `test_ftw_zero` | Constant output at FTW = 0 | PASS |
+| FT-06 | `test_nyquist` | Behaviour at FTW = 2^(N-1) | PASS |
+| FT-07 | `test_max_ftw` | Accumulator wrap at FTW = 2^N - 1 | PASS |
+| FT-08 | `test_ftw_change_on_the_fly` | Phase-continuous frequency change | PASS |
 | FT-09 | `test_phase_offset` | Phase offset input | skipped |
-| FT-10 | `test_reset_mid_run` | Reset during operation | planned |
+| FT-10 | `test_reset_mid_run` | Reset during operation | PASS |
+
+Results are from RTL simulation of source commit `073bf8e` on 2026-12-21. Stimulus values are in
+`configs/functional.yaml`. Run the tests with `make` in `tb/`.
+
+FT-04 measurements, with an FFT bin width of 6104 Hz:
+
+| FTW | Expected (Hz) | Measured peak (Hz) |
+|---|---|---|
+| 2048 | 1562500 | 1562500 |
+| 6554 | 5000305 | 4998779 |
+| 20011 | 15267181 | 15264893 |
 
 ## Tests
 
@@ -74,11 +86,14 @@ The core has no register or bus interface. FTW is a direct input port.
 ### FT-05 `test_ftw_zero`
 
 - **Stimulus:**
-  - (a) reset, then FTW = 0 for 1000 clocks.
-  - (b) reset, FTW = 2^(N-2) for one clock to reach a quarter cycle, then FTW = 0 for 1000
+  - (a) reset, then FTW = 0 for 4096 clocks.
+  - (b) reset, FTW = 2^(N-2) for one clock to reach a quarter cycle, then FTW = 0 for 4096
     clocks.
-- **Pass criteria:** the output is constant at 128 in (a). In (b) it is constant at 253 once
-  the two-edge latency has passed.
+- **Pass criteria:** the phase and output are constant. The output is 128 in (a). In (b) it is
+  253 once the two-edge latency has passed.
+- **Revision:** the first version ran for 1000 clocks and checked only the output. Fault
+  injection showed that it missed a phase drift of 1 per clock, because the output does not
+  change until the phase has moved by up to 2^(N-P) = 2048.
 
 ### FT-06 `test_nyquist`
 
@@ -134,6 +149,9 @@ RTL, never into `rtl/`, and the listed tests must fail.
 | Accumulator one bit too narrow | FT-04, FT-06, FT-07 |
 | Phase reset removed | FT-01, FT-10 |
 | Extra output register (one more clock of latency) | FT-03, FT-08 |
+
+Result: all five faults are caught by every test listed for them. Run it with `make faults` in
+`tb/`.
 
 ## If a test fails
 

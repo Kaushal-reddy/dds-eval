@@ -12,3 +12,8 @@ endif
 .PHONY: test
 test:
 	"$(PYTHON)" run_tests.py $(MODULES) $(if $(WAVES),--waves)
+
+# Checks that the functional tests detect known faults, on temporary RTL copies
+.PHONY: faults
+faults:
+	"$(PYTHON)" fault_injection.py

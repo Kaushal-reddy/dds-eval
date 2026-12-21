@@ -24,15 +24,11 @@ async def test_reset_and_clock(dut: Any) -> None:
     assert len(dut.phase_idx) == config.p_phase
     assert len(dut.sinewave_output) == config.d_out
 
-    driver.start_clock()
-    driver.set_ftw(ftw)
-    await driver.assert_reset()
-    assert int(dut.phase.value) == 0
-    assert int(dut.sinewave_output.value) == config.midscale_code
+    await driver.start_and_reset(ftw)
+    assert driver.phase == 0
+    assert driver.output == config.midscale_code
 
-    driver.release_reset()
     for cycle in range(1, N_CYCLES + 1):
         await driver.next_sample_point()
         expected = cycle * ftw % modulus
-        actual = int(dut.phase.value)
-        assert actual == expected, f"cycle {cycle}: phase {actual}, expected {expected}"
+        assert driver.phase == expected, f"cycle {cycle}: {driver.phase}, expected {expected}"

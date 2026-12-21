@@ -1,0 +1,11 @@
+# Stimulus for the functional tests. The reason for each value is in docs/test_plan.md
+model_ftws: [1, 2048, 6554, 20011, 32767]   # FT-03
+model_samples: 4096
+frequency_ftws: [2048, 6554, 20011]         # FT-04
+frequency_n_fft: 8192
+zero_samples: 4096                          # FT-05, must exceed 2^(N-P)
+hold_samples: 1000                          # FT-06, FT-10
+switch_ftws: [2048, 6554, 20011, 1]         # FT-08
+switch_samples: 500                         # clocks at each FTW
+reset_ftw: 6554                             # FT-01, FT-10
+reset_hold_cycles: 8
