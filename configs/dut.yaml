@@ -1,0 +1,9 @@
+# Properties of the design under test. Source: docs/dut_interface.md
+toplevel: nco
+sources:
+  - rtl/nco.v
+f_clk_hz: 50.0e+6
+n_acc: 16          # phase accumulator width, bits
+p_phase: 5         # LUT address width, bits
+d_out: 8           # output width, bits
+midscale_code: 128 # offset binary code for zero
