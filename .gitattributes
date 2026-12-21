@@ -1,2 +1,3 @@
-# Keep the DUT byte-identical to the source repo
+# Keep the line endings of the source repo, so diffs show only real changes
 rtl/*.v -text
+tb/reference/*.v -text

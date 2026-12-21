@@ -9,28 +9,30 @@ with a short Icarus Verilog run as well as by reading the code.
 |---|---|---|---|
 | `clk` | input | 1 | Clock, rising edge active |
 | `rst` | input | 1 | Reset, active high |
-| `tuning_word` | input | 16 | Frequency tuning word (FTW), added to the phase each clock |
-| `sinewave_output` | output | 8 | Registered sine sample, unsigned |
+| `tuning_word` | input | N | Frequency tuning word (FTW), added to the phase each clock |
+| `sinewave_output` | output | D | Registered sine sample, unsigned |
 
 There is no register or bus interface, phase offset input, clock enable or valid signal.
 
 ## Parameters
 
-None. All widths are hard-coded.
+The original core has none. The copy in this repo adds `N`, `P` and `D` for the sweeps; see
+`rtl_changes.md`. The defaults are the original widths, and the rest of this document describes
+the core at those defaults.
 
-| Quantity | Value | Where |
+| Quantity | Default | Where |
 |---|---|---|
-| Accumulator width N | 16 | `phase[15:0]` |
-| LUT address width P | 5 | `phase_idx = phase[15:11]` |
-| Truncated phase bits N-P | 11 | `phase[10:0]` |
-| Output width D | 8 | `sinewave_output[7:0]` |
+| Accumulator width N | 16 | `phase[N-1:0]` |
+| LUT address width P | 5 | `phase_idx = phase[N-1:N-P]` |
+| Truncated phase bits N-P | 11 | `phase[N-P-1:0]` |
+| Output width D | 8 | `sinewave_output[D-1:0]` |
 
 The original testbench uses a 50 MHz clock, giving a resolution of 50 MHz / 2^16 = 762.9 Hz.
 
 ## Lookup table
 
-- Full-cycle table of 32 entries in a combinational `case` statement. There is no init file
-  and no quarter-wave logic.
+- Full-cycle table of 32 entries, calculated at time zero (a typed-in `case` statement in the
+  original). There is no init file and no quarter-wave logic.
 - Codes run from 3 to 253 with a mean of exactly 128.
 - The values have exact half-wave and quarter-wave symmetry.
 - Each entry k is `round(128 + 125*sin(2*pi*k/32))`. The first version evaluated did not

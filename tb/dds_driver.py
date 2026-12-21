@@ -72,7 +72,11 @@ class DDSDriver:
 
     async def capture(self, n_samples: int) -> list[int]:
         """Return the output after each of the next n_samples active edges."""
-        return [output for output, _ in await self.capture_with_phase(n_samples)]
+        samples = []
+        for _ in range(n_samples):
+            await self.next_sample_point()
+            samples.append(self.output)
+        return samples
 
     async def capture_with_phase(self, n_samples: int) -> list[tuple[int, int]]:
         """Return (output, phase) after each of the next n_samples active edges."""

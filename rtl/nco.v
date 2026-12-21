@@ -1,49 +1,44 @@
-module nco (
+module nco #(
+    parameter N = 16,  // phase accumulator width
+    parameter P = 5,   // lookup table address width
+    parameter D = 8    // output width
+) (
     input  wire        clk,
     input  wire        rst,
-    input  wire [15:0] tuning_word,
-    output reg  [7:0]  sinewave_output
+    input  wire [N-1:0] tuning_word,
+    output reg  [D-1:0] sinewave_output
 );
 
-    reg  [15:0] phase;
-    wire [4:0]  phase_idx;
-    reg  [7:0]  lookup_table_out;
+    reg  [N-1:0] phase;
+    wire [P-1:0] phase_idx;
+    wire [D-1:0] lookup_table_out;
 
-    // 16-bit Phase Accumulator Core
+    // N-bit Phase Accumulator Core
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            phase <= 16'd0;
+            phase <= {N{1'b0}};
         end else begin
             phase <= phase + tuning_word;
         end
     end
 
-    // Extract top 5 bits of phase for a 32-sample Lookup Table
-    assign phase_idx = phase[15:11];
+    // Extract top P bits of phase for a 2^P-sample Lookup Table
+    assign phase_idx = phase[N-1:N-P];
 
-    // Explicit Synthesizable Sine Look-Up Table (LUT)
-    // Map: 0 to 31 indices over a 2*pi cycle, 8-bit unsigned: round(128 + 125*sin(2*pi*k/32))
-    always @(*) begin
-        case(phase_idx)
-            5'd0  : lookup_table_out = 8'd128; 5'd1  : lookup_table_out = 8'd152;
-            5'd2  : lookup_table_out = 8'd176; 5'd3  : lookup_table_out = 8'd197;
-            5'd4  : lookup_table_out = 8'd216; 5'd5  : lookup_table_out = 8'd232;
-            5'd6  : lookup_table_out = 8'd243; 5'd7  : lookup_table_out = 8'd251;
-            5'd8  : lookup_table_out = 8'd253; 5'd9  : lookup_table_out = 8'd251;
-            5'd10 : lookup_table_out = 8'd243; 5'd11 : lookup_table_out = 8'd232;
-            5'd12 : lookup_table_out = 8'd216; 5'd13 : lookup_table_out = 8'd197;
-            5'd14 : lookup_table_out = 8'd176; 5'd15 : lookup_table_out = 8'd152;
-            5'd16 : lookup_table_out = 8'd128; 5'd17 : lookup_table_out = 8'd104;
-            5'd18 : lookup_table_out = 8'd80;  5'd19 : lookup_table_out = 8'd59;
-            5'd20 : lookup_table_out = 8'd40;  5'd21 : lookup_table_out = 8'd24;
-            5'd22 : lookup_table_out = 8'd13;  5'd23 : lookup_table_out = 8'd5;
-            5'd24 : lookup_table_out = 8'd3;   5'd25 : lookup_table_out = 8'd5;
-            5'd26 : lookup_table_out = 8'd13;  5'd27 : lookup_table_out = 8'd24;
-            5'd28 : lookup_table_out = 8'd40;  5'd29 : lookup_table_out = 8'd59;
-            5'd30 : lookup_table_out = 8'd80;  5'd31 : lookup_table_out = 8'd104;
-            default: lookup_table_out = 8'd128;
-        endcase
+    // Sine Look-Up Table (LUT), one full 2*pi cycle, D-bit unsigned, calculated at time zero:
+    // round(MIDSCALE + AMPLITUDE*sin(2*pi*k/2^P)), i.e. round(128 + 125*sin(2*pi*k/32)) by default
+    localparam MIDSCALE  = 1 << (D-1);
+    localparam AMPLITUDE = MIDSCALE - 3;
+    localparam real PI   = 3.14159265358979323846;
+
+    reg [D-1:0] sine_table [0:(1<<P)-1];
+    integer k;
+    initial begin
+        for (k = 0; k < (1<<P); k = k + 1)
+            sine_table[k] = $rtoi($floor(MIDSCALE + AMPLITUDE*$sin(2.0*PI*k/(1<<P)) + 0.5));
     end
+
+    assign lookup_table_out = sine_table[phase_idx];
 
     // Pipeline register stage to isolate memory lookup delay from system paths
     always @(posedge clk) begin 

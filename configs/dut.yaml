@@ -6,5 +6,4 @@ f_clk_hz: 50.0e+6
 n_acc: 16          # phase accumulator width, bits
 p_phase: 5         # LUT address width, bits
 d_out: 8           # output width, bits
-midscale_code: 128 # offset binary code for zero
-amplitude_codes: 125 # peak of the sine table above and below mid-scale
+headroom_codes: 3  # table peak is this far below 2^(d_out-1) codes

@@ -21,8 +21,17 @@ class DutConfig:
     n_acc: int
     p_phase: int
     d_out: int
-    midscale_code: int
-    amplitude_codes: int
+    headroom_codes: int
+
+    @property
+    def midscale_code(self) -> int:
+        """Offset binary code for zero."""
+        return 1 << (self.d_out - 1)
+
+    @property
+    def amplitude_codes(self) -> int:
+        """Peak of the sine table above and below mid-scale."""
+        return self.midscale_code - self.headroom_codes
 
 
 def load_dut_config(path: Path = DUT_CONFIG_PATH) -> DutConfig:

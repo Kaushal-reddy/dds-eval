@@ -19,7 +19,7 @@ from run_tests import BUILD_ROOT, run_module
 from model.dut_config import REPO_ROOT, load_dut_config
 
 TEST_MODULE = "test_functional"
-MAX_WORKERS = 3
+MAX_WORKERS = 5
 
 log = logging.getLogger("fault_injection")
 
@@ -43,7 +43,7 @@ FAULTS = (
     ),
     Fault(
         "table_entry_wrong_by_1_lsb",
-        (("5'd4  : lookup_table_out = 8'd216", "5'd4  : lookup_table_out = 8'd217"),),
+        (("integer k;", "integer k;\n    initial #0 sine_table[4] = sine_table[4] + 1;"),),
         frozenset({"test_matches_model", "test_max_ftw"}),
     ),
     Fault(
@@ -69,7 +69,7 @@ FAULTS = (
                 "sinewave_output <= lookup_table_out;",
                 "extra <= lookup_table_out;\n        sinewave_output <= extra;",
             ),
-            ("wire [4:0]  phase_idx;", "wire [4:0]  phase_idx;\n    reg  [7:0]  extra;"),
+            ("wire [P-1:0] phase_idx;", "wire [P-1:0] phase_idx;\n    reg  [D-1:0] extra;"),
         ),
         frozenset({"test_matches_model", "test_ftw_change_on_the_fly"}),
     ),

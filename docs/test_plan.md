@@ -153,6 +153,11 @@ RTL, never into `rtl/`, and the listed tests must fail.
 Result: all five faults are caught by every test listed for them. Run it with `make faults` in
 `tb/`.
 
+## RTL change check
+
+`tb/test_equivalence.py` compares the parameterised core with the original core at the default
+widths. It runs with the functional tests. Result: PASS on 100,000 clocks. See `rtl_changes.md`.
+
 ## If a test fails
 
 The failure is recorded in `issues.md` with the test ID and the expected and actual values. The

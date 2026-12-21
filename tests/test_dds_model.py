@@ -68,9 +68,10 @@ def test_reset(model: DDSModel) -> None:
     assert (model.phase, model.output) == (0, CONFIG.midscale_code)
 
 
-def test_table_matches_rtl_source(model: DDSModel) -> None:
-    """The table computed from the formula equals the case statement in the RTL."""
-    source = (REPO_ROOT / CONFIG.sources[0]).read_text(encoding="utf-8")
+def test_table_matches_original_rtl(model: DDSModel) -> None:
+    """The table computed from the formula equals the original typed-in table."""
+    path = REPO_ROOT / "tb" / "reference" / "nco_original.v"
+    source = path.read_text(encoding="utf-8")
     entries = re.findall(r"\d+'d(\d+)\s*:\s*lookup_table_out\s*=\s*\d+'d(\d+)", source)
     assert {int(k): int(v) for k, v in entries} == dict(enumerate(model.table.tolist()))
 
